@@ -1,0 +1,9 @@
+full_name,email,phone,city,organization
+Rahul Sharma,rahul.sharma@gmail.com,+91 98765-43210,Pune,CodeAlpha
+rahul   sharma,RAHUL.SHARMA@gmail.com,919876543210,pune,CodeAlpha
+Rahul Shrama,rahul.sharma2@gmail.com,9876543211,Pune,CodeAlpha
+Priya Sharma,priya.sharma@gmail.com,9876543210,Pune,Family
+Anita Verma,anita.verma@company.in,9123456780,Mumbai,Acme Labs
+Anita Verma,ANITA.VERMA@company.in,9999999999,Delhi,Other Org
+A,invalid-email,123,Pune,Test
+Vikram Nair,vikram.nair@cloudtech.io,+91 99887-76655,Bengaluru,CloudTech

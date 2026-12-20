@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Redundancy Removal System</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">DR</div>
+        <div>
+          <h1>Data Redundancy Removal System</h1>
+          <p class="subtitle">Validate, deduplicate, review false positives, and audit every record.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="health-badge" class="health-badge health-checking">Checking DB…</span>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-secondary">API Docs ↗</a>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="System summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Verified Unique</span>
+        <strong id="kpi-verified" class="kpi-value">0</strong>
+        <span class="kpi-hint">Stored in verified_records</span>
+      </article>
+      <article class="kpi-card kpi-success">
+        <span class="kpi-label">Accepted</span>
+        <strong id="kpi-accepted" class="kpi-value">0</strong>
+        <span class="kpi-hint">Unique + approved</span>
+      </article>
+      <article class="kpi-card kpi-danger">
+        <span class="kpi-label">Rejected Duplicates</span>
+        <strong id="kpi-duplicates" class="kpi-value">0</strong>
+        <span class="kpi-hint">Exact & confirmed</span>
+      </article>
+      <article class="kpi-card kpi-muted">
+        <span class="kpi-label">Rejected Invalid</span>
+        <strong id="kpi-invalid" class="kpi-value">0</strong>
+        <span class="kpi-hint">Failed validation</span>
+      </article>
+      <article class="kpi-card kpi-warning">
+        <span class="kpi-label">Pending Review</span>
+        <strong id="kpi-pending" class="kpi-value">0</strong>
+        <span class="kpi-hint">Near-matches & false positives</span>
+      </article>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="submit">
+        Submit Record
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="verified">
+        Verified Records
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="reviews">
+        Review Queue
+        <span id="review-tab-badge" class="tab-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="audit">
+        Audit Log
+      </button>
+    </nav>
+
+    <!-- Tab 1: Submit Record -->
+    <main>
+      <section id="tab-submit" class="tab-panel active">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Add New Record</h2>
+              <p>Every submission is validated, normalized, compared against existing records, and logged.</p>
+            </div>
+
+            <!-- Quick demo presets for internship presentation -->
+            <div class="preset-bar">
+              <span class="preset-label">Quick Demo Presets:</span>
+              <button type="button" class="chip-btn" data-preset="clean">1. Clean Unique</button>
+              <button type="button" class="chip-btn" data-preset="exact">2. Exact Duplicate</button>
+              <button type="button" class="chip-btn" data-preset="typo">3. Typo Near-Match</button>
+              <button type="button" class="chip-btn" data-preset="phone">4. Shared Phone</button>
+              <button type="button" class="chip-btn" data-preset="invalid">5. Invalid Data</button>
+            </div>
+
+            <form id="record-form" novalidate>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="full_name">Full Name <span class="req">*</span></label>
+                  <input id="full_name" name="full_name" type="text" placeholder="e.g. Rahul Sharma" required />
+                </div>
+                <div class="form-field">
+                  <label for="email">Email Address <span class="req">*</span></label>
+                  <input id="email" name="email" type="email" placeholder="e.g. rahul.sharma@gmail.com" required />
+                </div>
+                <div class="form-field">
+                  <label for="phone">Phone Number <span class="req">*</span></label>
+                  <input id="phone" name="phone" type="text" placeholder="e.g. +91 98765-43210" required />
+                </div>
+                <div class="form-field">
+                  <label for="city">City</label>
+                  <input id="city" name="city" type="text" placeholder="e.g. Pune" />
+                </div>
+                <div class="form-field form-field-full">
+                  <label for="organization">Organization</label>
+                  <input id="organization" name="organization" type="text" placeholder="e.g. CodeAlpha" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="submit-btn" class="btn btn-primary">Validate & Submit Record</button>
+                <button type="reset" id="reset-btn" class="btn btn-ghost">Clear</button>
+              </div>
+            </form>
+
+            <div id="submit-result" class="result-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <aside class="card">
+            <div class="card-header">
+              <h2>Bulk CSV Demo Import</h2>
+              <p>Upload a CSV file (such as <code>sample_data/demo_records.csv</code>) to test multiple rows through the exact same pipeline.</p>
+            </div>
+
+            <div class="csv-box">
+              <p class="csv-columns">Expected columns: <code>full_name,email,phone,city,organization</code></p>
+              <input id="csv-input" type="file" accept=".csv,text/csv" />
+              <button type="button" id="csv-upload-btn" class="btn btn-secondary" disabled>
+                Process CSV Rows
+              </button>
+            </div>
+
+            <div id="csv-summary" class="csv-summary hidden"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Tab 2: Verified Records -->
+      <section id="tab-verified" class="tab-panel">
+        <div class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Verified Unique Records</h2>
+              <p>Only validated, unique, and reviewer-approved records are stored here.</p>
+            </div>
+            <div class="toolbar">
+              <input id="verified-search" type="search" placeholder="Search name, email, phone, city…" />
+              <button type="button" id="refresh-verified-btn" class="btn btn-secondary">Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>Organization</th>
+                  <th>Fingerprint</th>
+                  <th>Added</th>
+                </tr>
+              </thead>
+              <tbody id="verified-tbody">
+                <tr><td colspan="7" class="empty-cell">No verified records yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Review Queue -->
+      <section id="tab-reviews" class="tab-panel">
+        <div class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Review Queue (Potential Duplicates & False Positives)</h2>
+              <p>Compare incoming records side-by-side against existing matches before deciding.</p>
+            </div>
+            <div class="toolbar">
+              <select id="review-status-filter" aria-label="Filter review status">
+                <option value="PENDING">Pending Only</option>
+                <option value="APPROVED">Approved (Unique)</option>
+                <option value="REJECTED">Rejected (Duplicate)</option>
+                <option value="ALL">All Reviews</option>
+              </select>
+              <button type="button" id="refresh-reviews-btn" class="btn btn-secondary">Refresh</button>
+            </div>
+          </div>
+
+          <div id="reviews-list" class="reviews-list">
+            <div class="empty-state">No records waiting for review.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Audit Log -->
+      <section id="tab-audit" class="tab-panel">
+        <div class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Audit Log</h2>
+              <p>Immutable history of every accepted, rejected, invalid, and flagged event.</p>
+            </div>
+            <div class="toolbar">
+              <select id="audit-event-filter" aria-label="Filter audit events">
+                <option value="">All Events</option>
+                <option value="ACCEPTED">Accepted</option>
+                <option value="REJECTED_DUPLICATE">Rejected Duplicate</option>
+                <option value="REJECTED_INVALID">Rejected Invalid</option>
+                <option value="FLAGGED_REVIEW">Flagged Review</option>
+                <option value="REVIEW_APPROVED">Review Approved</option>
+                <option value="REVIEW_REJECTED">Review Rejected</option>
+              </select>
+              <button type="button" id="refresh-audit-btn" class="btn btn-secondary">Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Event</th>
+                  <th>Reason</th>
+                  <th>Source</th>
+                  <th>Submitted Data</th>
+                  <th>Score</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody">
+                <tr><td colspan="7" class="empty-cell">No audit events recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Local virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Git and editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Tests and docs not needed inside the runtime container
+tests/
+README.md
